@@ -1,0 +1,22 @@
+const test = require('node:test'), a = require('node:assert');
+global.window = globalThis; require('../public/data.js');
+const H = require('../public/hitung.js');
+const it = no => MASTER.find(m => m.no === no);
+const h = (no, v) => H.hitung(it(no), v);
+test('baut: timbang', () => a.equal(h(1, { kotor: '1,35', tare: '0,35' }).fisik, 200));
+test('baut: 3 box isi 100 + timbang', () => a.equal(h(1, { utuh: '3', isi: '100', kotor: '0.5' }).fisik, 400));
+test('utuh tanpa isi ditolak', () => a.ok(h(1, { utuh: '3' }).errors.length));
+test('kotor < tare ditolak', () => a.ok(h(17, { kotor: '0,1', tare: '0,15' }).errors.length));
+test('semua kosong ditolak', () => a.ok(h(1, { sistem: '10' }).errors.length));
+test('nol eksplisit sah', () => a.equal(h(1, { utuh: '0', sistem: '0' }).status, 'MATCH'));
+test('tinta', () => a.equal(h(17, { utuh: '3', kotor: '0,75', tare: '0,15' }).fisik, 3.6));
+test('grease', () => a.equal(h(19, { utuh: '2', kotor: '8,2', tare: '1,2' }).fisik, 37));
+test('tape: kg tidak boleh ditambah ke meter', () => a.ok(h(21, { utuh: '2', kotor: '0.5' }).errors.length));
+test('tape: proporsi berat', () => a.equal(h(21, { utuh: '2', kotor: '0,6', tare: '0,1', beratRoll: '1' }).fisik, 48.75));
+test('tape: diukur', () => a.equal(h(22, { utuh: '1', sisa: '10,5' }).fisik, 51.5));
+test('status batas', () => { const s = f => h(1, { utuh: '1', isi: String(f), sistem: '100' }).status;
+  a.deepEqual([100, 101, 103, 104, 96].map(s), ['MATCH', 'WARNING', 'WARNING', 'CRITICAL', 'CRITICAL']); });
+test('sistem 0 tapi ada barang', () => { const r = h(1, { utuh: '1', isi: '5', sistem: '0' }); a.equal(r.persen, null); a.equal(r.status, 'CRITICAL'); });
+test('format angka', () => { a.equal(H.angka('1.250', true), 1250); a.equal(H.angka('1,5'), 1.5); a.ok(Number.isNaN(H.angka('1.250,5'))); a.ok(Number.isNaN(H.angka('-2'))); });
+test('semua item timbang: 1000 pcs', () => MASTER.filter(m => m.type === 'weight').forEach(m =>
+  a.equal(H.hitung(m, { kotor: String(Number((m.unitKg * 1000 + 0.35).toFixed(6))), tare: '0.35' }).fisik, 1000, m.code)));

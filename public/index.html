@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stock Opname Gudang</title>
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header><div class="wrap"><h1>Stock Opname Gudang</h1><span id="net">Data tersimpan di perangkat ini</span></div></header>
+<main class="wrap">
+<section id="v-hitung">
+ <div class="kolom">
+  <div>
+   <div class="card">
+    <h2>1. Pilih material</h2>
+    <input id="cari" type="search" placeholder="Cari kode atau nama" aria-label="Cari material">
+    <select id="pilih" aria-label="Material"></select>
+    <p id="spek" class="spek"></p>
+   </div>
+   <div class="card">
+    <h2>2. Hasil hitung fisik</h2>
+    <div class="grid">
+     <label id="l-utuh">Kemasan utuh<input id="utuh" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+     <label id="l-isi">Isi per kemasan (pcs)<input id="isi" inputmode="decimal" autocomplete="off"></label>
+     <label>Berat kotor (kg)<input id="kotor" inputmode="decimal" autocomplete="off" placeholder="angka di timbangan"></label>
+     <label>Berat wadah / tare (kg)<input id="tare" inputmode="decimal" autocomplete="off"></label>
+     <label id="l-sisa">Sisa roll diukur<input id="sisa" inputmode="decimal" autocomplete="off"></label>
+     <label id="l-roll">Berat bersih 1 roll utuh (kg)<input id="beratRoll" inputmode="decimal" autocomplete="off" placeholder="bila sisa ditimbang"></label>
+     <label class="penting"><span>Stok di sistem (<span id="uom"></span>)</span><input id="sistem" inputmode="decimal" autocomplete="off"></label>
+     <label>Lokasi rak / operator<input id="catatan" autocomplete="off" placeholder="Rak B2 - Budi"></label>
+     <label id="l-res">Ketelitian timbangan (gram)<input id="res" inputmode="decimal" autocomplete="off" placeholder="contoh 0,1"></label>
+    </div>
+    <p id="infoRes" class="kecil"></p>
+    <button id="reset" class="sekunder">Kosongkan angka</button>
+   </div>
+  </div>
+  <div class="card hasil" aria-live="polite">
+   <h2>3. Hasil</h2>
+   <div class="besar"><span id="oFisik">–</span> <small id="oUom"></small></div>
+   <p id="oRumus" class="kecil"></p>
+   <p>Berat bersih: <b id="oNet">0</b> kg</p>
+   <div id="oStatus" class="status">Isi hasil hitung dan stok sistem</div>
+   <ul id="oPesan"></ul>
+   <button id="simpan">Simpan ke rekap</button>
+  </div>
+ </div>
+</section>
+
+<section id="v-rekap" hidden>
+ <div class="kpi" id="kpi"></div>
+ <div class="card aksi">
+  <button id="wa">Kirim ke WhatsApp</button><button id="salin" class="sekunder">Salin laporan</button><button id="csv" class="sekunder">Unduh CSV (Excel)</button>
+  <select id="saring" aria-label="Saring status"><option value="">Semua status</option><option value="CRITICAL">Hitung ulang (&gt;3%)</option><option value="WARNING">Periksa (1–3%)</option><option value="MATCH">Sesuai (&lt;1%)</option></select>
+ </div>
+ <div id="daftar"></div>
+ <div class="card aksi"><button id="backup" class="sekunder">Cadangkan data</button><label class="tombol sekunder">Pulihkan<input id="pulih" type="file" accept=".json" hidden></label><button id="hapus" class="bahaya">Hapus semua rekap</button></div>
+</section>
+
+<section id="v-item" hidden>
+ <form id="form" class="card">
+  <h2>Tambah material (plastik, label, dll.)</h2>
+  <div class="grid">
+   <label>Kode item<input name="code" required></label>
+   <label>Nama material<input name="name" required></label>
+   <label>Jumlah sampel (pcs)<input id="sQty" inputmode="numeric" placeholder="100"></label>
+   <label>Berat bersih sampel (kg)<input id="sKg" inputmode="decimal" placeholder="0,25"></label>
+   <label>Berat per 1 pcs (kg)<input name="unitKg" id="unitKg" inputmode="decimal" required></label>
+   <label>Tare bawaan (kg)<input name="tare" inputmode="decimal" placeholder="0"></label>
+  </div>
+  <p class="kecil">Makin banyak sampel, makin teliti hasilnya (disarankan minimal 100 pcs).</p>
+  <button>Simpan material</button>
+ </form>
+ <div id="custom"></div>
+</section>
+
+<section id="v-panduan" hidden>
+ <div class="card"><h2>Rumus</h2>
+  <p><b>Barang satuan:</b> (kemasan utuh × isi) + (berat kotor − tare) ÷ berat per pcs. Hasil pcs dibulatkan ke bilangan terdekat.</p>
+  <p><b>Cairan, grease, packing belt (kg):</b> (kemasan utuh × isi kg) + (berat kotor − tare).</p>
+  <p><b>Tape &amp; membrane (m, m²):</b> (roll utuh × isi) + sisa diukur, atau berat bersih sisa ÷ berat bersih 1 roll utuh × isi. Cara timbang adalah perkiraan.</p>
+  <p><b>Selisih:</b> fisik − sistem. <b>Persen:</b> |selisih| ÷ sistem. Sesuai &lt;1%, Periksa 1–3%, Hitung ulang &gt;3%. Bila sistem 0 tetapi barang ada: Hitung ulang.</p></div>
+ <div class="card"><h2>SOP anti-selisih</h2><ol>
+  <li>Hentikan atau catat transaksi keluar-masuk sebelum menghitung.</li>
+  <li>Cocokkan kode item di label. Beberapa screw punya berat satuan sama.</li>
+  <li>Timbang wadah kosong untuk mendapat tare asli; angka bawaan hanya acuan.</li>
+  <li>Barang ringan (&lt;1 g): gunakan timbangan presisi.</li>
+  <li>Satu kode di beberapa rak: jumlahkan dulu, baru bandingkan dengan stok sistem.</li>
+  <li>Verifikasi berat per pcs dengan sampel secara berkala.</li>
+  <li>Kirim laporan ke admin di akhir shift dan cadangkan data.</li></ol></div>
+ <div class="card"><h2>Pasang di HP</h2><p><b>Android (Chrome):</b> menu ⋮ → "Instal aplikasi" atau "Tambahkan ke layar utama".</p><p><b>iPhone (Safari):</b> tombol Bagikan → "Tambah ke Layar Utama".</p><p class="kecil">Buka sekali saat ada internet. Sesudah itu bisa dipakai offline. Data tiap HP terpisah.</p></div>
+</section>
+</main>
+<nav><button data-v="hitung" aria-current="page">Hitung</button><button data-v="rekap">Rekap <span id="jml">0</span></button><button data-v="item">Material</button><button data-v="panduan">Panduan</button></nav>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="hitung.js"></script><script src="app.js"></script>
+</body>
+</html>
